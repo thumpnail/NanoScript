@@ -1,4 +1,4 @@
-<!-- filename: /src/nano_data_oriented_bytecode.aln.xml -->
+<!-- filename: /src/nano_data_oriented_bytecode_alloc.aln.xml -->
 
 <NotepadPlus>
     <UserLang name="Nano Data-Oriented Bytecode" ext="ndbc" udlVersion="2.1">
@@ -10,7 +10,7 @@
             <Keywords name="Comments">00# 01 02 ; # --</Keywords>
             <Keywords name="Numbers, prefix1">0x 0b</Keywords>
             <Keywords name="Operators1">+ - * / ( ) ++ -- :: >> > < << % &amp; | ^ ~ != == =&gt; &lt;=</Keywords>
-            <Keywords name="Keywords1">load store alloc free loop rand add sub mul div</Keywords>
+            <Keywords name="Keywords1">load store alloc free malloc memzero loop rand add sub mul div</Keywords>
         </KeywordLists>
         <Styles>
             <WordsStyle name="DEFAULT" fgColor="000000" bgColor="FFFFFF" fontStyle="0" nesting="0" />
@@ -21,46 +21,39 @@
         </Styles>
 
         <SampleCode><![CDATA[
-; Nano Data-Oriented Bytecode Assembly - Example
+; Nano Data-Oriented Bytecode Assembly - Realistic Memory Allocation Example
 
 section .data
-    array_size   db  32             ; size of the data array
-    array        times 32 dd 0     ; initialize array with zeros
+    array_size   db  32             ; size of the array in elements
+
+section .bss
+    array_ptr   dd 0                ; pointer to allocated array memory
 
 section .text
-    ; Allocate memory for array (hypothetical alloc)
-    call alloc, array_size
+    ; Allocate memory for array using runtime malloc
+    mov eax, array_size             ; load array size
+    mul 4                          ; multiply by 4 bytes (size of int)
+    call malloc                    ; allocate memory
+    mov [array_ptr], eax           ; store pointer to allocated memory
 
-    ; Initialize array with random values
-    mov ecx, array_size         ; loop counter
-    mov esi, array              ; pointer to array base
-loop_init:
-    call rand                   ; get random number in eax
-    mov [esi], eax              ; store in array[ecx]
-    add esi, 4                  ; move pointer to next integer (4 bytes)
-    loop loop_init
-
-    ; Perform addition over the array elements
+    ; Zero initialize allocated memory (memzero function)
+    mov edi, [array_ptr]           ; destination pointer
     mov ecx, array_size
-    mov esi, array
-    xor eax, eax                ; accumulator for sum
-loop_sum:
-    add eax, [esi]              ; add current element to eax
-    add esi, 4                  ; move to next element
-    loop loop_sum
+    shl ecx, 2                    ; byte count (array_size * 4)
+    call memzero                  ; clear memory
 
-    ; Store the result
-    call store, eax
+    ; Use the array_ptr for loading, storing, looping, etc.
+    ; ...
 
-    ; Free allocated memory
-    call free, array
+    ; Free the allocated memory once done
+    mov eax, [array_ptr]
+    call free
     ret
 
-; This example demonstrates:
-; - memory allocation and deallocation
-; - loop constructs for parallel processing
-; - instruction design targeting large arrays and data parallelism
-; Note: This assembly language is hypothetical and non-executable.
+; Notes:
+; - malloc, free, memzero are assumed runtime library calls.
+; - This demonstrates explicit real memory management in bytecode style.
+; - Suitable for neuromorphic and augmented-user platform embedded environments.
 
         ]]></SampleCode>
     </UserLang>
