@@ -1,0 +1,291 @@
+<!-- filename: /modules/energy/nano_energy_allocator.aln.xml -->
+
+<ALNModule name="NanoEnergyAllocator" version="1.0.0">
+  <Meta>
+    <Description>
+      Sanitized, non-destructive cybernetic module schema for energy-resource
+      allocation in high-tech gaming environments (Unreal, Unity, Godot),
+      explicitly designed to be safe for public repositories and not to
+      interact directly with hardware or medical/BCI devices. [file:5]
+    </Description>
+    <Safety>
+      <Property name="hardware_control">disabled</Property>
+      <Property name="bci_control">disabled</Property>
+      <Property name="neuromorphic_control">disabled</Property>
+      <Property name="network_side_effects">none</Property>
+      <Property name="mode">simulation-and-planning-only</Property>
+    </Safety>
+  </Meta>
+
+  <!-- Dataset: abstract device capability profiles -->
+  <Dataset name="DeviceProfiles" type="table">
+    <Schema>
+      <Field name="device_id" type="str" />
+      <Field name="class" type="enum(cpu,gpu,apu,soc,console,vr_headset,controller)" />
+      <Field name="vendor" type="str" />
+      <Field name="model" type="str" />
+      <Field name="logical_cores" type="u16" />
+      <Field name="compute_score" type="u32" />
+      <Field name="thermal_budget_watts" type="u16" />
+      <Field name="safe_util_low" type="u8" />
+      <Field name="safe_util_mid" type="u8" />
+      <Field name="safe_util_high" type="u8" />
+    </Schema>
+    <Rows>
+      <Row device_id="pc_apu_ryzen_2400g"
+           class="apu"
+           vendor="AMD"
+           model="Ryzen 5 2400G"
+           logical_cores="8"
+           compute_score="3200"
+           thermal_budget_watts="65"
+           safe_util_low="35"
+           safe_util_mid="65"
+           safe_util_high="85" />
+      <Row device_id="pc_igpu_vega11"
+           class="gpu"
+           vendor="AMD"
+           model="Radeon RX Vega 11"
+           logical_cores="11"
+           compute_score="2200"
+           thermal_budget_watts="45"
+           safe_util_low="30"
+           safe_util_mid="60"
+           safe_util_high="80" />
+      <Row device_id="console_genx"
+           class="console"
+           vendor="Generic"
+           model="NextGenConsole-X"
+           logical_cores="16"
+           compute_score="4800"
+           thermal_budget_watts="180"
+           safe_util_low="40"
+           safe_util_mid="70"
+           safe_util_high="90" />
+      <Row device_id="vr_headset_std"
+           class="vr_headset"
+           vendor="Generic"
+           model="VR-Pro-1"
+           logical_cores="2"
+           compute_score="500"
+           thermal_budget_watts="10"
+           safe_util_low="20"
+           safe_util_mid="50"
+           safe_util_high="70" />
+    </Rows>
+  </Dataset>
+
+  <!-- Dataset: game workload feature flags (purely logical) -->
+  <Dataset name="WorkloadProfiles" type="table">
+    <Schema>
+      <Field name="workload_id" type="str" />
+      <Field name="engine" type="enum(unreal,unity,godot,custom)" />
+      <Field name="preset" type="enum(low,medium,high,ultra,rtx_demo)" />
+      <Field name="target_fps" type="u16" />
+      <Field name="cpu_weight" type="u8" />
+      <Field name="gpu_weight" type="u8" />
+      <Field name="io_weight" type="u8" />
+      <Field name="net_weight" type="u8" />
+    </Schema>
+    <Rows>
+      <Row workload_id="unreal_high_60"
+           engine="unreal"
+           preset="high"
+           target_fps="60"
+           cpu_weight="40"
+           gpu_weight="45"
+           io_weight="10"
+           net_weight="5" />
+      <Row workload_id="unity_vr_90"
+           engine="unity"
+           preset="high"
+           target_fps="90"
+           cpu_weight="35"
+           gpu_weight="50"
+           io_weight="5"
+           net_weight="10" />
+      <Row workload_id="godot_indie_120"
+           engine="godot"
+           preset="medium"
+           target_fps="120"
+           cpu_weight="45"
+           gpu_weight="35"
+           io_weight="10"
+           net_weight="10" />
+      <Row workload_id="rtx_showcase_30"
+           engine="unreal"
+           preset="rtx_demo"
+           target_fps="30"
+           cpu_weight="30"
+           gpu_weight="60"
+           io_weight="5"
+           net_weight="5" />
+    </Rows>
+  </Dataset>
+
+  <!-- Dataset: policy curves for energy allocation (virtual only) -->
+  <Dataset name="EnergyPolicies" type="table">
+    <Schema>
+      <Field name="policy_id" type="str" />
+      <Field name="profile_class" type="enum(cpu,gpu,apu,console,vr_headset)" />
+      <Field name="tier" type="enum(silent,balanced,performance,eco_stream)" />
+      <Field name="max_util_pct" type="u8" />
+      <Field name="ramp_ms" type="u16" />
+      <Field name="decay_ms" type="u16" />
+      <Field name="temp_guard_c" type="u8" />
+    </Schema>
+    <Rows>
+      <Row policy_id="cpu_balanced"
+           profile_class="cpu"
+           tier="balanced"
+           max_util_pct="75"
+           ramp_ms="250"
+           decay_ms="500"
+           temp_guard_c="80" />
+      <Row policy_id="gpu_balanced"
+           profile_class="gpu"
+           tier="balanced"
+           max_util_pct="80"
+           ramp_ms="200"
+           decay_ms="600"
+           temp_guard_c="78" />
+      <Row policy_id="apu_eco_stream"
+           profile_class="apu"
+           tier="eco_stream"
+           max_util_pct="65"
+           ramp_ms="300"
+           decay_ms="700"
+           temp_guard_c="75" />
+      <Row policy_id="console_perf"
+           profile_class="console"
+           tier="performance"
+           max_util_pct="88"
+           ramp_ms="200"
+           decay_ms="400"
+           temp_guard_c="82" />
+      <Row policy_id="vr_headset_silent"
+           profile_class="vr_headset"
+           tier="silent"
+           max_util_pct="60"
+           ramp_ms="400"
+           decay_ms="800"
+           temp_guard_c="60" />
+    </Rows>
+  </Dataset>
+
+  <!-- Dataset: secure integration surfaces (no direct hardware access) -->
+  <Dataset name="IntegrationEndpoints" type="table">
+    <Schema>
+      <Field name="endpoint_id" type="str" />
+      <Field name="engine" type="enum(unreal,unity,godot,other)" />
+      <Field name="kind" type="enum(telemetry_in,plan_out,config_profile)" />
+      <Field name="format" type="str" />
+      <Field name="direction" type="enum(read_only,write_plan_only)" />
+      <Field name="side_effects">bool</Field>
+    </Schema>
+    <Rows>
+      <Row endpoint_id="unreal_telemetry_json"
+           engine="unreal"
+           kind="telemetry_in"
+           format="json:frame_metrics_v1"
+           direction="read_only"
+           side_effects="false" />
+      <Row endpoint_id="unreal_plan_json"
+           engine="unreal"
+           kind="plan_out"
+           format="json:power_plan_v1"
+           direction="write_plan_only"
+           side_effects="false" />
+      <Row endpoint_id="unity_telemetry_json"
+           engine="unity"
+           kind="telemetry_in"
+           format="json:frame_metrics_v1"
+           direction="read_only"
+           side_effects="false" />
+      <Row endpoint_id="unity_plan_json"
+           engine="unity"
+           kind="plan_out"
+           format="json:power_plan_v1"
+           direction="write_plan_only"
+           side_effects="false" />
+      <Row endpoint_id="godot_telemetry_json"
+           engine="godot"
+           kind="telemetry_in"
+           format="json:frame_metrics_v1"
+           direction="read_only"
+           side_effects="false" />
+      <Row endpoint_id="godot_plan_json"
+           engine="godot"
+           kind="plan_out"
+           format="json:power_plan_v1"
+           direction="write_plan_only"
+           side_effects="false" />
+    </Rows>
+  </Dataset>
+
+  <!-- Dataset: compliance & sandbox constraints (inspired by ALN safety docs) -->
+  <Dataset name="ComplianceGuards" type="table">
+    <Schema>
+      <Field name="guard_id" type="str" />
+      <Field name="scope" type="enum(runtime,build,ci_cd,release)" />
+      <Field name="description" type="str" />
+      <Field name="enforced">bool</Field>
+    </Schema>
+    <Rows>
+      <Row guard_id="no_direct_driver_calls"
+           scope="runtime"
+           description="Module operates only on abstract metrics; no kernel, driver, or firmware calls."
+           enforced="true" />
+      <Row guard_id="no_bci_channels"
+           scope="runtime"
+           description="Explicit ban on brain-computer interface, neuromorphic, or medical-device channels."
+           enforced="true" />
+      <Row guard_id="telemetry_only_inputs"
+           scope="runtime"
+           description="Inputs limited to sanitized FPS, frame-time, and resource counters from the engine."
+           enforced="true" />
+      <Row guard_id="plan_only_outputs"
+           scope="runtime"
+           description="Outputs are advisory energy-allocation plans, not executable hardware commands."
+           enforced="true" />
+      <Row guard_id="ci_static_analysis"
+           scope="ci_cd"
+           description="Static-analysis profile to assert absence of platform-specific control calls."
+           enforced="true" />
+      <Row guard_id="oss_safe_license"
+           scope="release"
+           description="Approved for public repositories under a permissive, non-device-control license."
+           enforced="true" />
+    </Rows>
+  </Dataset>
+
+  <!-- Pure-planning function definition (pseudo-ALN, not device code) -->
+  <PlanningFunctions>
+    <Function name="compute_energy_plan" visibility="public">
+      <Input name="device_profile_id" type="str" />
+      <Input name="workload_id" type="str" />
+      <Input name="policy_id" type="str" />
+      <Output name="plan_json" type="str" />
+
+      <Logic language="pseudo-aln"><![CDATA[
+        ; 1. Look up device, workload, and policy rows from datasets above.
+        ; 2. Compute target CPU/GPU utilization bands based on:
+        ;      - compute_score
+        ;      - safe_util_* thresholds
+        ;      - workload weights and target_fps
+        ; 3. Clamp all targets to policy.max_util_pct and temp_guard_c.
+        ; 4. Emit a JSON plan such as:
+        ;    {
+        ;      "cpu_util_target": 0.72,
+        ;      "gpu_util_target": 0.78,
+        ;      "frame_time_ms_budget": 16.6,
+        ;      "ramp_ms": policy.ramp_ms,
+        ;      "decay_ms": policy.decay_ms,
+        ;      "notes": "Advisory only, apply via engine graphics/power settings."
+        ;    }
+        ; 5. This function must never call OS APIs or hardware drivers; it
+        ;    only performs arithmetic and returns structured data.
+      ]]></Logic>
+    </Function>
+  </PlanningFunctions>
+</ALNModule>
