@@ -1,0 +1,67 @@
+<!-- filename: /src/nano_data_oriented_bytecode.aln.xml -->
+
+<NotepadPlus>
+    <UserLang name="Nano Data-Oriented Bytecode" ext="ndbc" udlVersion="2.1">
+        <Settings>
+            <Global caseIgnored="no" allowFoldOfComments="yes" foldCompact="no" forcePureLC="0" decimalSeparator="0" />
+            <Prefix Keywords1="no" Keywords2="no" Keywords3="yes" Keywords4="no" Keywords5="yes" Keywords6="no" Keywords7="no" Keywords8="no" />
+        </Settings>
+        <KeywordLists>
+            <Keywords name="Comments">00# 01 02 ; # --</Keywords>
+            <Keywords name="Numbers, prefix1">0x 0b</Keywords>
+            <Keywords name="Operators1">+ - * / ( ) ++ -- :: >> > < << % &amp; | ^ ~ != == =&gt; &lt;=</Keywords>
+            <Keywords name="Keywords1">load store alloc free loop rand add sub mul div</Keywords>
+        </KeywordLists>
+        <Styles>
+            <WordsStyle name="DEFAULT" fgColor="000000" bgColor="FFFFFF" fontStyle="0" nesting="0" />
+            <WordsStyle name="COMMENTS" fgColor="008040" bgColor="FFFFFF" fontStyle="2" nesting="0" />
+            <WordsStyle name="KEYWORDS1" fgColor="0000FF" bgColor="FFFFFF" fontStyle="1" nesting="0" />
+            <WordsStyle name="OPERATORS" fgColor="8000FF" bgColor="FFFFFF" fontStyle="1" nesting="0" />
+            <WordsStyle name="NUMBERS" fgColor="B30059" bgColor="FFFFFF" fontStyle="4" nesting="0" />
+        </Styles>
+
+        <SampleCode><![CDATA[
+; Nano Data-Oriented Bytecode Assembly - Example
+
+section .data
+    array_size   db  32             ; size of the data array
+    array        times 32 dd 0     ; initialize array with zeros
+
+section .text
+    ; Allocate memory for array (hypothetical alloc)
+    call alloc, array_size
+
+    ; Initialize array with random values
+    mov ecx, array_size         ; loop counter
+    mov esi, array              ; pointer to array base
+loop_init:
+    call rand                   ; get random number in eax
+    mov [esi], eax              ; store in array[ecx]
+    add esi, 4                  ; move pointer to next integer (4 bytes)
+    loop loop_init
+
+    ; Perform addition over the array elements
+    mov ecx, array_size
+    mov esi, array
+    xor eax, eax                ; accumulator for sum
+loop_sum:
+    add eax, [esi]              ; add current element to eax
+    add esi, 4                  ; move to next element
+    loop loop_sum
+
+    ; Store the result
+    call store, eax
+
+    ; Free allocated memory
+    call free, array
+    ret
+
+; This example demonstrates:
+; - memory allocation and deallocation
+; - loop constructs for parallel processing
+; - instruction design targeting large arrays and data parallelism
+; Note: This assembly language is hypothetical and non-executable.
+
+        ]]></SampleCode>
+    </UserLang>
+</NotepadPlus>
