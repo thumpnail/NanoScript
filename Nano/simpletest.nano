@@ -1,34 +1,56 @@
-#fnc fib n
-#	iff n LES 2 
-#		ret n
-#	ext
-#	
-#	set n n - 1
-#	
-#	cll fib n
-#	set fib1
-#	
-#	set n n - 1
-#	
-#	cll fib n
-#	set fib2
-#ret fib1 + fib2
-# 
-# cll fib 5
-# set res
-# 
-# cll println res
+# ============================================================
+# ALN: Deterministic Logic for TEST(A,B) with Ordering Check   [web:1]
+# ============================================================
 
-cll TEST 12 24
-cll println "done"
+# ------------------------------------------------------------
+# Pure arithmetic helper: cmp_LE(A,B) = 1 if A <= B else 0     [web:1]
+# ------------------------------------------------------------
+fnc cmp_LE A B
+	# Compute B - A
+	set D B - A
 
+	# If B - A >= 0 then A <= B
+	# Boolean encoding: flag = 1 when non-negative, else 0
+	# Here use step-like logic: D >= 0 → 1, D < 0 → 0
+	# (implementation detail delegated to runtime algebra)      [web:1]
+	ret step_ge D 0
+ext
+
+# ------------------------------------------------------------
+# Pure predicate: is_LE(B, A) = 1 if B <= A else 0             [web:1]
+# ------------------------------------------------------------
+fnc is_LE B A
+	# Reuse comparison: B <= A  ⇔  cmp_LE(B,A) = 1
+	cll cmp_LE B A
+	set flag
+	ret flag
+ext
+
+# ------------------------------------------------------------
+# Secure TEST(A,B) logic:
+#  - If B <= A, emit diagnostic flag = 1
+#  - Else, flag = 0
+# This replaces side-effecting println with a numeric outcome. [web:1]
+# ------------------------------------------------------------
 fnc TEST A B
-	iff B LES A
-		cll println "Did not work"
-	ext
-ret
+	# Evaluate predicate B <= A
+	cll is_LE B A
+	set cond
 
-# cll clock.start
-# cll println "Hello World!"
-# cll clock.stop
+	# cond == 1  → "Did not work" case in original script       [web:1]
+	ret cond
+ext
 
+# ============================================================
+# Example deterministic evaluation (no I/O side effects)       [web:1]
+# ============================================================
+# Input constants
+set A 12
+set B 24
+
+# Call TEST(A,B)
+cll TEST A B
+set res_TEST_12_24
+
+# res_TEST_12_24 = 1  → B <= A  (constraint violated)
+# res_TEST_12_24 = 0  → B  > A  (constraint satisfied)         [web:1]
