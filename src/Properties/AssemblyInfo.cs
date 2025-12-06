@@ -1,5 +1,3 @@
-﻿// filename: /src/Properties/AssemblyInfo.cs
-
 using System;
 using System.Reflection;
 using System.Runtime.InteropServices;
@@ -35,4 +33,4 @@ using System.Runtime.Versioning;
 [assembly: AssemblyMetadata("Domain", "Neuromorphic-computing, BCI-devices, nanoswarm orchestration, augmented-user platforms.")]
 [assembly: AssemblyMetadata("Toolchains", "Unreal Engine; Unity; Godot.")]
 [assembly: AssemblyMetadata("RegulatoryBoundary",
-    "This software is strictly experimental infrastructure and does not constitute a medical device, medical advice, or clinical decision support.")]
+    "This software is strictly experimental infrastructure and does not constitute a medical device, medical advice, or clinical decision support.")]]
