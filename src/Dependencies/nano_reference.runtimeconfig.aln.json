@@ -1,0 +1,36 @@
+{
+  "runtimeTarget": {
+    "name": ".NETCoreApp,Version=v6.0",
+    "signature": ""
+  },
+  "compilationOptions": {
+    "defines": [
+      "NANO_VM",
+      "AUGMENTED_USER_PLATFORM"
+    ],
+    "optimize": true,
+    "debugType": "portable",
+    "allowUnsafe": false
+  },
+  "targets": {
+    ".NETCoreApp,Version=v6.0": {
+      "Nano.Reference/1.0.0": {
+        "runtime": {
+          "Nano.Reference.dll": {
+            "assemblyVersion": "1.0.0.0",
+            "fileVersion": "1.0.0.0"
+          }
+        }
+      }
+    }
+  },
+  "libraries": {
+    "Nano.Reference/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": "",
+      "path": "Nano.Reference/1.0.0",
+      "hashPath": "Nano.Reference.1.0.0.nupkg.sha512"
+    }
+  }
+}
