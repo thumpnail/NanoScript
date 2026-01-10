@@ -1,18 +1,27 @@
+# filename: /.gitignore
+
 # ignore ALL .log files
 *.log
 
 # ignore ALL .lua files
 *.lua
 
-# ignore ALL picture files
+# ignore ALL picture files (png)
 *.png
 
 # ignore ALL files in ANY directory named temp
-.lite_workspace.lua 
+temp/**
+
+# ignore specific workspace and editor folders/files
+*.lite_workspace.lua
 
 .vs/
 .vscode/
+
+# ignore build and output directories
 nanoscript/
 Nano/bin/
 Nano/obj/
+
+# ignore entire project folder NanoThe2nd
 NanoThe2nd/

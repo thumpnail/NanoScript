@@ -1,56 +1,143 @@
+<!-- filename: /configs/nano_op_function_code.udl.aln -->
+
 <NotepadPlus>
     <UserLang name="Nano Operational Function Code" ext="no" udlVersion="2.1">
         <Settings>
-            <Global caseIgnored="no" allowFoldOfComments="yes" foldCompact="no" forcePureLC="0" decimalSeparator="0" />
-            <Prefix Keywords1="no" Keywords2="no" Keywords3="yes" Keywords4="no" Keywords5="yes" Keywords6="no" Keywords7="no" Keywords8="no" />
+            <Global caseIgnored="no"
+                    allowFoldOfComments="yes"
+                    foldCompact="no"
+                    forcePureLC="0"
+                    decimalSeparator="0" />
+            <Prefix Keywords1="no"
+                    Keywords2="no"
+                    Keywords3="yes"
+                    Keywords4="no"
+                    Keywords5="yes"
+                    Keywords6="no"
+                    Keywords7="no"
+                    Keywords8="no" />
         </Settings>
+
         <KeywordLists>
+            <!-- Comment markers for nano-op ALN control packets -->
             <Keywords name="Comments">00# 01 02 03-# 04#-</Keywords>
-            <Keywords name="Numbers, prefix1">0x B</Keywords>
-            <Keywords name="Numbers, prefix2"></Keywords>
-            <Keywords name="Numbers, extras1"></Keywords>
-            <Keywords name="Numbers, extras2"></Keywords>
-            <Keywords name="Numbers, suffix1"></Keywords>
-            <Keywords name="Numbers, suffix2"></Keywords>
-            <Keywords name="Numbers, range"></Keywords>
-            <Keywords name="Operators1">+ - * / ( ) ++ -- :: &gt;&gt; &gt; &lt; &lt;&lt; %</Keywords>
-            <Keywords name="Operators2">ADD SUB MUL DIV</Keywords>
-            <Keywords name="Folders in code1, open"></Keywords>
-            <Keywords name="Folders in code1, middle"></Keywords>
-            <Keywords name="Folders in code1, close"></Keywords>
-            <Keywords name="Folders in code2, open"></Keywords>
-            <Keywords name="Folders in code2, middle"></Keywords>
-            <Keywords name="Folders in code2, close"></Keywords>
-            <Keywords name="Folders in comment, open"></Keywords>
-            <Keywords name="Folders in comment, middle"></Keywords>
-            <Keywords name="Folders in comment, close"></Keywords>
-            <Keywords name="Keywords1">iff nif elf els whl jmp for</Keywords>
-            <Keywords name="Keywords2">ext ret set err</Keywords>
-            <Keywords name="Keywords3">let var cst : ? i8 i16 i32 s8 s16 s32 flt dbl str chr</Keywords>
-            <Keywords name="Keywords4">fnc sct pck</Keywords>
-            <Keywords name="Keywords5">~</Keywords>
-            <Keywords name="Keywords6">cll crt cpy inc cnv def</Keywords>
-            <Keywords name="Keywords7">AND OR GRT LES EQL LEQ GEQ</Keywords>
-            <Keywords name="Keywords8">FLE TRE</Keywords>
-            <Keywords name="Delimiters">00&quot; 01\ 02&quot; 03&apos; 04\ 05&apos; 06 07 08 09 10 11 12 13 14 15 16 17 18 19 20 21 22 23</Keywords>
+
+            <!-- Numeric formats: hex, binary, fixed-point scaling factors -->
+            <Keywords name="Numbers, prefix1">0x 0b</Keywords>
+            <Keywords name="Numbers, prefix2">0n</Keywords>
+            <Keywords name="Numbers, extras1">_ </Keywords>
+            <Keywords name="Numbers, extras2">u l f</Keywords>
+            <Keywords name="Numbers, suffix1">Hz ms ns V mV uV</Keywords>
+            <Keywords name="Numbers, suffix2">mm nm um pct</Keywords>
+            <Keywords name="Numbers, range">0x00-0xFF 0-1024</Keywords>
+
+            <!-- Operators: arithmetic, bit, and neuromorphic IO macros -->
+            <Keywords name="Operators1">+ - * / ( ) ++ -- :: &gt;&gt; &gt; &lt; &lt;&lt; % &amp; | ^ ~ != == =&gt; &lt;=</Keywords>
+            <Keywords name="Operators2">ADD SUB MUL DIV MOD SHL SHR XOR NOP SYNC BARRIER</Keywords>
+
+            <!-- Folding for structural and ALN section blocks -->
+            <Keywords name="Folders in code1, open">sct pck fnc cfg map begin</Keywords>
+            <Keywords name="Folders in code1, middle">mid else els</Keywords>
+            <Keywords name="Folders in code1, close">end endif done</Keywords>
+
+            <!-- BCI protocol and diagnostics folding regions -->
+            <Keywords name="Folders in code2, open">BCI_BLOCK NEURO_MAP DIAG_BLOCK ROUTING_TABLE</Keywords>
+            <Keywords name="Folders in code2, middle">CHANNEL_GROUP SYNAPSE_SET</Keywords>
+            <Keywords name="Folders in code2, close">END_BCI END_NEURO END_DIAG END_TABLE</Keywords>
+
+            <!-- Comment folding for long research notes -->
+            <Keywords name="Folders in comment, open">00#REGION</Keywords>
+            <Keywords name="Folders in comment, middle">00#MID</Keywords>
+            <Keywords name="Folders in comment, close">00#END</Keywords>
+
+            <!-- Control-flow constructs (sanitized; no fictive semantics) -->
+            <Keywords name="Keywords1">iff nif elf els whl jmp for brk cnt swc cas dfl</Keywords>
+
+            <!-- Execution control and status returns -->
+            <Keywords name="Keywords2">ext ret set err ok rst hlt yield await</Keywords>
+
+            <!-- Type system: integer, signed, float, string, and fixed-point -->
+            <Keywords name="Keywords3">
+                let var cst :
+                ? i8 i16 i32 i64
+                s8 s16 s32 s64
+                u8 u16 u32 u64
+                flt dbl fx16 fx32
+                str chr bool vec2 vec3 vec4 mat4
+            </Keywords>
+
+            <!-- Structural declarations: functions, sections, and nano-packets -->
+            <Keywords name="Keywords4">fnc sct pck cfg dev map proto chan link grid</Keywords>
+
+            <!-- Unary and memory tagging operators -->
+            <Keywords name="Keywords5">~ @ # $</Keywords>
+
+            <!-- System operations: calls, create, copy, include, convert, define -->
+            <Keywords name="Keywords6">cll crt cpy inc cnv def bind mount route log seal auth</Keywords>
+
+            <!-- Logical comparators and safe-eval gates -->
+            <Keywords name="Keywords7">AND OR GRT LES EQL LEQ GEQ NEQ NAND NOR XOR</Keywords>
+
+            <!-- Flow labels and transactional execution regions -->
+            <Keywords name="Keywords8">FLE TRE TX_BEGIN TX_COMMIT TX_ABORT SAFE</Keywords>
+
+            <!-- Delimiters for strings, paths, neuro-JSON, and hex-blobs -->
+            <Keywords name="Delimiters">
+                00&quot; 01\ 02&quot;
+                03&apos; 04\ 05&apos;
+                06` 07\ 08`
+                09[ 10\ 11]
+                12{ 13\ 14}
+                15( 16\ 17)
+                18&lt; 19\ 20&gt;
+                21| 22\ 23|
+            </Keywords>
         </KeywordLists>
+
         <Styles>
+            <!-- Base style -->
             <WordsStyle name="DEFAULT" fgColor="000000" bgColor="FFFFFF" fontStyle="0" nesting="0" />
+
+            <!-- Comments and diagnostic notes -->
             <WordsStyle name="COMMENTS" fgColor="008040" bgColor="FFFFFF" colorStyle="1" fontStyle="0" nesting="0" />
             <WordsStyle name="LINE COMMENTS" fgColor="00D936" bgColor="FFFFFF" fontStyle="0" nesting="0" />
+
+            <!-- Numeric literals (voltages, timing, hex-addresses) -->
             <WordsStyle name="NUMBERS" fgColor="B30059" bgColor="FFFFFF" fontStyle="4" nesting="0" />
+
+            <!-- Control-flow -->
             <WordsStyle name="KEYWORDS1" fgColor="0000FF" bgColor="FFFFFF" fontStyle="1" nesting="0" />
+
+            <!-- Exec / status -->
             <WordsStyle name="KEYWORDS2" fgColor="FF0000" bgColor="FFFFFF" fontStyle="0" nesting="0" />
+
+            <!-- Types -->
             <WordsStyle name="KEYWORDS3" fgColor="0000FF" bgColor="FFFFFF" fontStyle="1" nesting="0" />
+
+            <!-- Structural declarations -->
             <WordsStyle name="KEYWORDS4" fgColor="FF0000" bgColor="FFFFFF" colorStyle="1" fontStyle="0" nesting="0" />
+
+            <!-- Unary / memory tags -->
             <WordsStyle name="KEYWORDS5" fgColor="FF8080" bgColor="FFFFFF" fontStyle="0" nesting="0" />
+
+            <!-- System operations -->
             <WordsStyle name="KEYWORDS6" fgColor="8080C0" bgColor="FFFFFF" fontStyle="1" nesting="0" />
+
+            <!-- Logical comparators -->
             <WordsStyle name="KEYWORDS7" fgColor="C0C0C0" bgColor="FFFFFF" fontStyle="1" nesting="0" />
+
+            <!-- Flow labels / transactions -->
             <WordsStyle name="KEYWORDS8" fgColor="FF80C0" bgColor="FFFFFF" fontStyle="1" nesting="0" />
+
+            <!-- Operators -->
             <WordsStyle name="OPERATORS" fgColor="8000FF" bgColor="FFFFFF" fontStyle="1" nesting="0" />
+
+            <!-- Code folding regions -->
             <WordsStyle name="FOLDER IN CODE1" fgColor="FF0000" bgColor="FFFFFF" colorStyle="1" fontStyle="0" nesting="0" />
             <WordsStyle name="FOLDER IN CODE2" fgColor="000000" bgColor="FFFFFF" fontStyle="0" nesting="0" />
             <WordsStyle name="FOLDER IN COMMENT" fgColor="000000" bgColor="FFFFFF" fontStyle="0" nesting="0" />
+
+            <!-- String and blob delimiters -->
             <WordsStyle name="DELIMITERS1" fgColor="0080FF" bgColor="FFFFFF" fontStyle="0" nesting="0" />
             <WordsStyle name="DELIMITERS2" fgColor="808000" bgColor="FFFFFF" fontStyle="0" nesting="0" />
             <WordsStyle name="DELIMITERS3" fgColor="000000" bgColor="FFFFFF" fontStyle="0" nesting="0" />
@@ -60,5 +147,51 @@
             <WordsStyle name="DELIMITERS7" fgColor="000000" bgColor="FFFFFF" fontStyle="0" nesting="0" />
             <WordsStyle name="DELIMITERS8" fgColor="000000" bgColor="FFFFFF" fontStyle="0" nesting="0" />
         </Styles>
+
+        <!--
+            Example nano-op ALN snippet (for neuromorphic / BCI research in Unreal, Unity, Godot toolchains).
+            This is sanitized infrastructure code and does not embody medical advice, firmware, or live-device control.
+        -->
+        <SampleCode><![CDATA[
+00#REGION NanoMedicalAI BCI channel routing map (sanitized, research-only)
+
+sct cfg BCI_BLOCK main_pipeline :
+    var u16 chan_count : 064
+    var fx16 sampling_Hz : 002000Hz
+    var u16 grid_x : 008
+    var u16 grid_y : 008
+
+    fnc map NEURO_MAP cortex_grid :
+        for var u16 idx : 0000 ; idx LES chan_count ; idx++ :
+            let u16 x := idx MOD grid_x
+            let u16 y := idx DIV grid_x
+            cll route CHAN_MAP ::
+                set dev cortex_array
+                set proto "AUP_NEURO_V1"
+                set link "unreal://bci/socket"
+                set grid ( x , y )
+        end
+    end
+
+    fnc pck TX_BEGIN spike_frame :
+        var u32 frame_id
+        var fx16 v_mV
+        var u8  q_spike
+
+        whl chan_count GRT 000 :
+            cpy v_mV := cnv fx16 from i16
+            iff v_mV GRT 000.500mV AND v_mV LES 002.000mV :
+                set q_spike := 1
+            els :
+                set q_spike := 0
+            end
+            log "chan" , q_spike
+            SUB chan_count , 001
+        end
+    end
+end
+
+00#END
+        ]]></SampleCode>
     </UserLang>
 </NotepadPlus>
